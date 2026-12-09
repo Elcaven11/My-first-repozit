@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <string>
 
 const int WINDOW_SIZE = 600;
 
@@ -10,6 +11,9 @@ char board[3][3] = {
 char currentPlayer = 'X';
 int moves = 0;
 bool gameOver = false;
+int scoreX = 0;
+int scoreO = 0;
+int draws = 0;
 bool checkWin(char player) {
     for (int i = 0; i < 3; i++) {
         if (board[i][0] == player && board[i][1] == player && board[i][2] == player) return true;
@@ -19,16 +23,26 @@ bool checkWin(char player) {
     if (board[0][2] == player && board[1][1] == player && board[2][0] == player) return true;
     return false;
 }
+void updateWindowTitle(HWND hwnd) {
+    std::wstring title = L"Крестики-нолики | Ход: ";
+    title += (currentPlayer == 'X') ? L"X" : L"O";
+    title += L" | Счёт X: " + std::to_wstring(scoreX)
+           + L" — O: " + std::to_wstring(scoreO)
+           + L" | Ничьи: " + std::to_wstring(draws);
+    SetWindowTextW(hwnd, title.c_str());
+}
 void resetGame(HWND hwnd) {
     for (int row = 0; row < 3; row++) {
         for (int col = 0; col < 3; col++) {
             board[row][col] = ' ';
+           
         }
     }
     currentPlayer = 'X';
     moves = 0;
     gameOver = false;
     InvalidateRect(hwnd, NULL, TRUE);
+    updateWindowTitle(hwnd);
 }
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
@@ -115,6 +129,10 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
 
                 if (checkWin(currentPlayer)) {
                     gameOver = true;
+                    if (currentPlayer == 'X') scoreX++;
+                    else scoreO++;
+                    updateWindowTitle(hwnd);
+
                     const wchar_t* msg = (currentPlayer == 'X')
                         ? L"Победил игрок X!\nСыграть ещё раз?"
                         : L"Победил игрок O!\nСыграть ещё раз?";
@@ -123,11 +141,15 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
                     }
                 } else if (moves == 9) {
                     gameOver = true;
+                    draws++;
+                    updateWindowTitle(hwnd);
+
                     if (MessageBoxW(hwnd, L"Ничья!\nСыграть ещё раз?", L"Конец игры", MB_YESNO | MB_ICONINFORMATION) == IDYES) {
                         resetGame(hwnd);
                     }
                 } else {
                     currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+                    updateWindowTitle(hwnd);
                 }
             }
             return 0;
@@ -174,6 +196,7 @@ int main() {
     if (hwnd == NULL) return 0;
 
     ShowWindow(hwnd, SW_SHOW);
+    updateWindowTitle(hwnd);
 
     MSG msg = {};
     while (GetMessageW(&msg, NULL, 0, 0)) {
