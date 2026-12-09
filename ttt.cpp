@@ -1,12 +1,14 @@
 #include <windows.h>
 
 const int WINDOW_SIZE = 600;
+
 char board[3][3] = {
     {' ', ' ', ' '},
     {' ', ' ', ' '},
     {' ', ' ', ' '}
 };
 char currentPlayer = 'X';
+
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
         case WM_PAINT: {
@@ -18,8 +20,8 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
             int cellW = rect.right / 3;
             int cellH = rect.bottom / 3;
 
-            HPEN pen = CreatePen(PS_SOLID, 3, RGB(50, 50, 50));
-            HPEN oldPen = (HPEN)SelectObject(hdc, pen);
+            HPEN gridPen = CreatePen(PS_SOLID, 3, RGB(50, 50, 50));
+            HPEN oldPen = (HPEN)SelectObject(hdc, gridPen);
 
             for (int i = 1; i < 3; i++) {
                 MoveToEx(hdc, cellW * i, 0, NULL);
@@ -30,7 +32,39 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
             }
 
             SelectObject(hdc, oldPen);
-            DeleteObject(pen);
+            DeleteObject(gridPen);
+
+            HPEN xPen = CreatePen(PS_SOLID, 6, RGB(220, 50, 50));
+            HPEN oPen = CreatePen(PS_SOLID, 6, RGB(50, 100, 220));
+            HBRUSH oldBrush = (HBRUSH)SelectObject(hdc, GetStockObject(NULL_BRUSH));
+
+            int padX = cellW / 5;
+            int padY = cellH / 5;
+
+            for (int row = 0; row < 3; row++) {
+                for (int col = 0; col < 3; col++) {
+                    int left = col * cellW + padX;
+                    int top = row * cellH + padY;
+                    int right = (col + 1) * cellW - padX;
+                    int bottom = (row + 1) * cellH - padY;
+
+                    if (board[row][col] == 'X') {
+                        SelectObject(hdc, xPen);
+                        MoveToEx(hdc, left, top, NULL);
+                        LineTo(hdc, right, bottom);
+                        MoveToEx(hdc, right, top, NULL);
+                        LineTo(hdc, left, bottom);
+                    } else if (board[row][col] == 'O') {
+                        SelectObject(hdc, oPen);
+                        Ellipse(hdc, left, top, right, bottom);
+                    }
+                }
+            }
+
+            SelectObject(hdc, oldPen);
+            SelectObject(hdc, oldBrush);
+            DeleteObject(xPen);
+            DeleteObject(oPen);
 
             EndPaint(hwnd, &ps);
             return 0;
@@ -57,7 +91,6 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
             return 0;
         }
         case WM_DESTROY:
-            
             PostQuitMessage(0);
             return 0;
     }
