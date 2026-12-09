@@ -15,7 +15,9 @@ void showBoard(char board[3][3]) {
     }
     cout << endl;
 }
-
+void showScore(int scoreX, int scoreO, int draws) {
+    cout << "Счёт — X: " << scoreX << " | O: " << scoreO << " | Ничьи: " << draws << endl << endl;
+}
 bool checkWin(char board[3][3], char player) {
     for (int i = 0; i < 3; i++) {
         if (board[i][0] == player && board[i][1] == player && board[i][2] == player) {
@@ -37,6 +39,9 @@ bool checkWin(char board[3][3], char player) {
 int main() {
     setlocale(LC_ALL, "Russian");
 
+    int scoreX = 0;
+    int scoreO = 0;
+    int draws = 0;
     char playAgain;
 
     do {
@@ -51,6 +56,7 @@ int main() {
         int moves = 0;
 
         system("cls");
+        showScore(scoreX, scoreO, draws);
         showBoard(board);
 
         while (moves < 9) {
@@ -80,14 +86,21 @@ int main() {
             moves++;
 
             if (checkWin(board, currentPlayer)) {
+                if (currentPlayer == 'X') scoreX++;
+                else scoreO++;
+
                 system("cls");
+                showScore(scoreX, scoreO, draws);
                 showBoard(board);
                 cout << "Победил игрок " << currentPlayer << "!" << endl;
                 break;
             }
 
             if (moves == 9) {
+                draws++;
+
                 system("cls");
+                showScore(scoreX, scoreO, draws);
                 showBoard(board);
                 cout << "Ничья!" << endl;
                 break;
@@ -96,6 +109,7 @@ int main() {
             currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
 
             system("cls");
+            showScore(scoreX, scoreO, draws);
             showBoard(board);
         }
 
