@@ -28,12 +28,13 @@ int main() {
 
     char currentPlayer = 'X';
     int choice;
+    int moves = 0;
 
     showBoard(board);
 
-    while (true) {
+    while (moves < 9) {
         cout << "Ход игрока " << currentPlayer << ". Введите номер клетки (1-9): ";
-        
+
         if (!(cin >> choice)) {
             cout << "Ошибка: нужно ввести число от 1 до 9!" << endl;
             cin.clear();
@@ -55,11 +56,11 @@ int main() {
         }
 
         board[row][col] = currentPlayer;
-        break;
+        moves++;
+        currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+
+        system("cls");
+        showBoard(board);
     }
 
-    system("cls");
-    showBoard(board); // Обновляем доску
-
     return 0;
-}
