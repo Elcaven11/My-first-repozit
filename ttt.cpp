@@ -19,6 +19,17 @@ bool checkWin(char player) {
     if (board[0][2] == player && board[1][1] == player && board[2][0] == player) return true;
     return false;
 }
+void resetGame(HWND hwnd) {
+    for (int row = 0; row < 3; row++) {
+        for (int col = 0; col < 3; col++) {
+            board[row][col] = ' ';
+        }
+    }
+    currentPlayer = 'X';
+    moves = 0;
+    gameOver = false;
+    InvalidateRect(hwnd, NULL, TRUE);
+}
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
         case WM_PAINT: {
@@ -104,11 +115,17 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
 
                 if (checkWin(currentPlayer)) {
                     gameOver = true;
-                    const wchar_t* msg = (currentPlayer == 'X') ? L"Победил игрок X!" : L"Победил игрок O!";
-                    MessageBoxW(hwnd, msg, L"Конец игры", MB_OK | MB_ICONINFORMATION);
+                    const wchar_t* msg = (currentPlayer == 'X')
+                        ? L"Победил игрок X!\nСыграть ещё раз?"
+                        : L"Победил игрок O!\nСыграть ещё раз?";
+                    if (MessageBoxW(hwnd, msg, L"Конец игры", MB_YESNO | MB_ICONINFORMATION) == IDYES) {
+                        resetGame(hwnd);
+                    }
                 } else if (moves == 9) {
                     gameOver = true;
-                    MessageBoxW(hwnd, L"Ничья!", L"Конец игры", MB_OK | MB_ICONINFORMATION);
+                    if (MessageBoxW(hwnd, L"Ничья!\nСыграть ещё раз?", L"Конец игры", MB_YESNO | MB_ICONINFORMATION) == IDYES) {
+                        resetGame(hwnd);
+                    }
                 } else {
                     currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
                 }
