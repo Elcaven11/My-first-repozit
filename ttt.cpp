@@ -4,6 +4,32 @@ const int WINDOW_SIZE = 600;
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
+        case WM_PAINT: {
+            PAINTSTRUCT ps;
+            HDC hdc = BeginPaint(hwnd, &ps);
+
+            RECT rect;
+            GetClientRect(hwnd, &rect);
+            int cellW = rect.right / 3;
+            int cellH = rect.bottom / 3;
+
+            HPEN pen = CreatePen(PS_SOLID, 3, RGB(50, 50, 50));
+            HPEN oldPen = (HPEN)SelectObject(hdc, pen);
+
+            for (int i = 1; i < 3; i++) {
+                MoveToEx(hdc, cellW * i, 0, NULL);
+                LineTo(hdc, cellW * i, rect.bottom);
+
+                MoveToEx(hdc, 0, cellH * i, NULL);
+                LineTo(hdc, rect.right, cellH * i);
+            }
+
+            SelectObject(hdc, oldPen);
+            DeleteObject(pen);
+
+            EndPaint(hwnd, &ps);
+            return 0;
+        }
         case WM_DESTROY:
             PostQuitMessage(0);
             return 0;
@@ -21,6 +47,7 @@ int main() {
     wc.lpszClassName = CLASS_NAME;
     wc.hbrBackground = (HBRUSH)(COLOR_WINDOW + 1);
     wc.hCursor = LoadCursor(NULL, IDC_ARROW);
+    wc.style = CS_HREDRAW | CS_VREDRAW;
 
     RegisterClassW(&wc);
 
