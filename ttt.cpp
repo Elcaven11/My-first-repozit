@@ -14,13 +14,36 @@ bool gameOver = false;
 int scoreX = 0;
 int scoreO = 0;
 int draws = 0;
+bool hasWinLine = false;
+int winStartRow = 0, winStartCol = 0;
+int winEndRow = 0, winEndCol = 0;
 bool checkWin(char player) {
     for (int i = 0; i < 3; i++) {
-        if (board[i][0] == player && board[i][1] == player && board[i][2] == player) return true;
-        if (board[0][i] == player && board[1][i] == player && board[2][i] == player) return true;
+        if (board[i][0] == player && board[i][1] == player && board[i][2] == player) {
+            hasWinLine = true;
+            winStartRow = i; winStartCol = 0;
+            winEndRow = i; winEndCol = 2;
+            return true;
+        }
+        if (board[0][i] == player && board[1][i] == player && board[2][i] == player) {
+            hasWinLine = true;
+            winStartRow = 0; winStartCol = i;
+            winEndRow = 2; winEndCol = i;
+            return true;
+        }
     }
-    if (board[0][0] == player && board[1][1] == player && board[2][2] == player) return true;
-    if (board[0][2] == player && board[1][1] == player && board[2][0] == player) return true;
+    if (board[0][0] == player && board[1][1] == player && board[2][2] == player) {
+        hasWinLine = true;
+        winStartRow = 0; winStartCol = 0;
+        winEndRow = 2; winEndCol = 2;
+        return true;
+    }
+    if (board[0][2] == player && board[1][1] == player && board[2][0] == player) {
+        hasWinLine = true;
+        winStartRow = 0; winStartCol = 2;
+        winEndRow = 2; winEndCol = 0;
+        return true;
+    }
     return false;
 }
 void updateWindowTitle(HWND hwnd) {
@@ -41,6 +64,7 @@ void resetGame(HWND hwnd) {
     currentPlayer = 'X';
     moves = 0;
     gameOver = false;
+    hasWinLine = false;
     InvalidateRect(hwnd, NULL, TRUE);
     updateWindowTitle(hwnd);
 }
@@ -100,7 +124,21 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
             SelectObject(hdc, oldBrush);
             DeleteObject(xPen);
             DeleteObject(oPen);
+            if (hasWinLine) {
+                HPEN winPen = CreatePen(PS_SOLID, 10, RGB(40, 180, 70));
+                SelectObject(hdc, winPen);
 
+                int x1 = winStartCol * cellW + cellW / 2;
+                int y1 = winStartRow * cellH + cellH / 2;
+                int x2 = winEndCol * cellW + cellW / 2;
+                int y2 = winEndRow * cellH + cellH / 2;
+
+                MoveToEx(hdc, x1, y1, NULL);
+                LineTo(hdc, x2, y2);
+
+                SelectObject(hdc, oldPen);
+                DeleteObject(winPen);
+            }
             EndPaint(hwnd, &ps);
             return 0;
         }
@@ -124,10 +162,12 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
                 board[row][col] = currentPlayer;
                 moves++;
 
+                bool won = checkWin(currentPlayer);
+
                 InvalidateRect(hwnd, NULL, TRUE);
                 UpdateWindow(hwnd);
 
-                if (checkWin(currentPlayer)) {
+                if (won) {
                     gameOver = true;
                     if (currentPlayer == 'X') scoreX++;
                     else scoreO++;
