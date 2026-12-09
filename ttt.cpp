@@ -1,7 +1,12 @@
 #include <windows.h>
 
 const int WINDOW_SIZE = 600;
-
+char board[3][3] = {
+    {' ', ' ', ' '},
+    {' ', ' ', ' '},
+    {' ', ' ', ' '}
+};
+char currentPlayer = 'X';
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
         case WM_PAINT: {
@@ -30,7 +35,29 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
             EndPaint(hwnd, &ps);
             return 0;
         }
+        case WM_LBUTTONDOWN: {
+            int x = LOWORD(lParam);
+            int y = HIWORD(lParam);
+
+            RECT rect;
+            GetClientRect(hwnd, &rect);
+            int cellW = rect.right / 3;
+            int cellH = rect.bottom / 3;
+
+            if (cellW == 0 || cellH == 0) return 0;
+
+            int col = x / cellW;
+            int row = y / cellH;
+
+            if (row >= 0 && row < 3 && col >= 0 && col < 3 && board[row][col] == ' ') {
+                board[row][col] = currentPlayer;
+                currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+                InvalidateRect(hwnd, NULL, TRUE);
+            }
+            return 0;
+        }
         case WM_DESTROY:
+            
             PostQuitMessage(0);
             return 0;
     }
