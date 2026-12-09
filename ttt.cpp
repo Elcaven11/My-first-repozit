@@ -75,6 +75,7 @@ int main() {
     int scoreX = 0;
     int scoreO = 0;
     int draws = 0;
+    char startingPlayer = 'X';
     char playAgain;
 
     do {
@@ -84,7 +85,7 @@ int main() {
             {'7', '8', '9'}
         };
 
-        char currentPlayer = 'X';
+        char currentPlayer = startingPlayer;
         int moves = 0;
 
         renderScreen(board, scoreX, scoreO, draws);
@@ -113,6 +114,8 @@ int main() {
             currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
             renderScreen(board, scoreX, scoreO, draws);
         }
+
+        startingPlayer = (startingPlayer == 'X') ? 'O' : 'X';
 
         cout << "Сыграть ещё раз? (y/n): ";
         cin >> playAgain;
