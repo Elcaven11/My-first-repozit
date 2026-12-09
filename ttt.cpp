@@ -8,7 +8,17 @@ char board[3][3] = {
     {' ', ' ', ' '}
 };
 char currentPlayer = 'X';
-
+int moves = 0;
+bool gameOver = false;
+bool checkWin(char player) {
+    for (int i = 0; i < 3; i++) {
+        if (board[i][0] == player && board[i][1] == player && board[i][2] == player) return true;
+        if (board[0][i] == player && board[1][i] == player && board[2][i] == player) return true;
+    }
+    if (board[0][0] == player && board[1][1] == player && board[2][2] == player) return true;
+    if (board[0][2] == player && board[1][1] == player && board[2][0] == player) return true;
+    return false;
+}
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) {
     switch (uMsg) {
         case WM_PAINT: {
@@ -69,7 +79,9 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
             EndPaint(hwnd, &ps);
             return 0;
         }
-        case WM_LBUTTONDOWN: {
+       case WM_LBUTTONDOWN: {
+            if (gameOver) return 0;
+
             int x = LOWORD(lParam);
             int y = HIWORD(lParam);
 
@@ -85,9 +97,24 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
 
             if (row >= 0 && row < 3 && col >= 0 && col < 3 && board[row][col] == ' ') {
                 board[row][col] = currentPlayer;
-                currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+                moves++;
+
                 InvalidateRect(hwnd, NULL, TRUE);
+                UpdateWindow(hwnd);
+
+                if (checkWin(currentPlayer)) {
+                    gameOver = true;
+                    const wchar_t* msg = (currentPlayer == 'X') ? L"Победил игрок X!" : L"Победил игрок O!";
+                    MessageBoxW(hwnd, msg, L"Конец игры", MB_OK | MB_ICONINFORMATION);
+                } else if (moves == 9) {
+                    gameOver = true;
+                    MessageBoxW(hwnd, L"Ничья!", L"Конец игры", MB_OK | MB_ICONINFORMATION);
+                } else {
+                    currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
+                }
             }
+            return 0;
+        }
             return 0;
         }
         case WM_DESTROY:
