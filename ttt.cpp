@@ -18,6 +18,11 @@ void showBoard(char board[3][3]) {
 void showScore(int scoreX, int scoreO, int draws) {
     cout << "Счёт — X: " << scoreX << " | O: " << scoreO << " | Ничьи: " << draws << endl << endl;
 }
+void renderScreen(char board[3][3], int scoreX, int scoreO, int draws) {
+    system("cls");
+    showScore(scoreX, scoreO, draws);
+    showBoard(board);
+}
 bool checkWin(char board[3][3], char player) {
     for (int i = 0; i < 3; i++) {
         if (board[i][0] == player && board[i][1] == player && board[i][2] == player) {
@@ -82,9 +87,7 @@ int main() {
         char currentPlayer = 'X';
         int moves = 0;
 
-        system("cls");
-        showScore(scoreX, scoreO, draws);
-        showBoard(board);
+        renderScreen(board, scoreX, scoreO, draws);
 
         while (moves < 9) {
             makeMove(board, currentPlayer);
@@ -94,9 +97,7 @@ int main() {
                 if (currentPlayer == 'X') scoreX++;
                 else scoreO++;
 
-                system("cls");
-                showScore(scoreX, scoreO, draws);
-                showBoard(board);
+                renderScreen(board, scoreX, scoreO, draws);
                 cout << "Победил игрок " << currentPlayer << "!" << endl;
                 break;
             }
@@ -104,18 +105,13 @@ int main() {
             if (moves == 9) {
                 draws++;
 
-                system("cls");
-                showScore(scoreX, scoreO, draws);
-                showBoard(board);
+                renderScreen(board, scoreX, scoreO, draws);
                 cout << "Ничья!" << endl;
                 break;
             }
 
             currentPlayer = (currentPlayer == 'X') ? 'O' : 'X';
-
-            system("cls");
-            showScore(scoreX, scoreO, draws);
-            showBoard(board);
+            renderScreen(board, scoreX, scoreO, draws);
         }
 
         cout << "Сыграть ещё раз? (y/n): ";
