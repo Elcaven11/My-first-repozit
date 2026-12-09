@@ -75,10 +75,18 @@ int main() {
         board[row][col] = currentPlayer;
         moves++;
 
+
         if (checkWin(board, currentPlayer)) {
             system("cls");
             showBoard(board);
             cout << "Победил игрок " << currentPlayer << "!" << endl;
+            break;
+        }
+
+        if (moves == 9) {
+            system("cls");
+            showBoard(board);
+            cout << "Ничья!" << endl;
             break;
         }
 
