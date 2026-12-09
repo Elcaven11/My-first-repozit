@@ -134,6 +134,13 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) 
         }
             return 0;
         }
+        case WM_KEYDOWN: {
+            if (wParam == 'R') {
+                resetGame(hwnd);
+            }
+            return 0;
+        }
+        
         case WM_DESTROY:
             PostQuitMessage(0);
             return 0;
